@@ -1,0 +1,133 @@
+{
+  "id": "page-home-001",
+  "slug": "home",
+  "title": "Página Principal - DataHoy",
+  "metadata": {
+    "description": "Bienvenido a DataHoy, tu fuente de noticias actualizada al instante",
+    "keywords": ["noticias", "datahoy", "actualidad", "periodismo"],
+    "ogImage": "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200"
+  },
+  "components": [
+    {
+      "type": "Hero",
+      "id": "hero-main",
+      "props": {
+        "title": "Bienvenido a DataHoy",
+        "subtitle": "Las últimas noticias al instante",
+        "backgroundImage": "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1920",
+        "ctaText": "Explorar Noticias",
+        "ctaLink": "/noticias"
+      }
+    },
+    {
+      "type": "Section",
+      "id": "section-noticias",
+      "props": {
+        "backgroundColor": "gray",
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "type": "Container",
+          "id": "container-noticias",
+          "props": {
+            "maxWidth": "xl",
+            "padding": true
+          },
+          "children": [
+            {
+              "type": "ArticleList",
+              "id": "article-list-ultimas",
+              "props": {
+                "title": "Últimas Noticias",
+                "columns": 3
+              },
+              "children": [
+                {
+                  "type": "ArticleCard",
+                  "id": "article-1",
+                  "props": {
+                    "title": "Revolución en la Tecnología",
+                    "excerpt": "Los últimos avances tecnológicos están cambiando la forma en que vivimos y trabajamos. Descubre qué está pasando en el mundo de la innovación.",
+                    "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800",
+                    "author": "María González",
+                    "publishedAt": "2024-01-15T10:30:00Z",
+                    "category": "Tecnología",
+                    "link": "/noticias/revolucion-tecnologia"
+                  }
+                },
+                {
+                  "type": "ArticleCard",
+                  "id": "article-2",
+                  "props": {
+                    "title": "Cambios en la Política Nacional",
+                    "excerpt": "Análisis de los últimos acontecimientos políticos que están marcando el rumbo del país y sus implicaciones para los ciudadanos.",
+                    "image": "https://images.unsplash.com/photo-1495020689067-958852a7765e?w=800",
+                    "author": "Carlos Ramírez",
+                    "publishedAt": "2024-01-14T15:45:00Z",
+                    "category": "Política",
+                    "link": "/noticias/cambios-politica"
+                  }
+                },
+                {
+                  "type": "ArticleCard",
+                  "id": "article-3",
+                  "props": {
+                    "title": "Tendencias en Deportes",
+                    "excerpt": "Todo lo que necesitas saber sobre los eventos deportivos más importantes de la semana y los resultados más destacados.",
+                    "image": "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800",
+                    "author": "Ana Martínez",
+                    "publishedAt": "2024-01-14T08:20:00Z",
+                    "category": "Deportes",
+                    "link": "/noticias/tendencias-deportes"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Section",
+      "id": "section-about",
+      "props": {
+        "backgroundColor": "white",
+        "padding": "xl"
+      },
+      "children": [
+        {
+          "type": "Container",
+          "id": "container-about",
+          "props": {
+            "maxWidth": "2xl",
+            "padding": true
+          },
+          "children": [
+            {
+              "type": "Text",
+              "id": "text-about-title",
+              "props": {
+                "content": "Sobre DataHoy",
+                "variant": "h2",
+                "align": "center"
+              }
+            },
+            {
+              "type": "Text",
+              "id": "text-about-content",
+              "props": {
+                "content": "DataHoy es tu fuente confiable de noticias actualizadas. Nuestro equipo de periodistas profesionales trabaja incansablemente para traerte las noticias más importantes del día.",
+                "variant": "p",
+                "align": "center"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "createdAt": "2024-01-10T00:00:00Z",
+  "updatedAt": "2024-01-15T12:00:00Z"
+}
+
