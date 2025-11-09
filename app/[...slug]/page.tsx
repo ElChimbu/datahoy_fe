@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
-import { getPageBySlug, getAllSlugs, pathArrayToSlug } from '@/lib/api';
+import { fetchPageById, getAllPages } from '@/lib/api';
 import { ComponentRenderer } from '@/components/orchestrator/ComponentRenderer';
 import type { Metadata } from 'next';
+import { fetchPageBySlug } from '@/lib/api';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -9,8 +10,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const pageSlug = pathArrayToSlug(slug);
-  const page = await getPageBySlug(pageSlug);
+  const pageSlug = slug[0]; // Usamos el slug directamente
+  const page = await fetchPageBySlug(pageSlug);
 
   if (!page) {
     return {
@@ -32,8 +33,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DynamicPage({ params }: PageProps) {
   const { slug } = await params;
-  const pageSlug = pathArrayToSlug(slug);
-  const page = await getPageBySlug(pageSlug);
+  const pageSlug = slug[0]; // Usamos el slug directamente
+  const page = await fetchPageBySlug(pageSlug);
 
   if (!page) {
     notFound();
@@ -55,13 +56,13 @@ export default async function DynamicPage({ params }: PageProps) {
  */
 export async function generateStaticParams() {
   try {
-    // Obtener todos los slugs desde la base de datos
-    const slugs = await getAllSlugs();
-    
-    // Convertir cada slug en un array de segmentos para Next.js
-    // Ej: "noticias/tecnologia" -> { slug: ["noticias", "tecnologia"] }
-    return slugs.map(slug => ({
-      slug: slug.split('/').filter(Boolean),
+    // Obtener todas las páginas desde la base de datos
+    const pages = await getAllPages();
+
+    // Convertir cada página en un array de segmentos para Next.js
+    // Ej: "123" -> { slug: ["123"] }
+    return pages.map(page => ({
+      slug: [page.slug], // Usamos el slug directamente
     }));
   } catch (error) {
     console.error('Error generating static params:', error);

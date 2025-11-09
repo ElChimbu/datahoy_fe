@@ -1,10 +1,13 @@
 import { redirect } from 'next/navigation';
-import { getPageBySlug } from '@/lib/api';
+import { fetchPageBySlug, getAllPages } from '@/lib/api';
 
 export default async function Home() {
+  const pages = await getAllPages();
+  console.log('Páginas disponibles desde el backend:', pages);
+
   // Por defecto, intentamos cargar la página "home" desde la base de datos
   // Si existe, redirigimos a esa página
-  const page = await getPageBySlug('home');
+  const page = await fetchPageBySlug('home');
   
   if (page) {
     // Redirigir a la ruta de la página (que puede ser "home" o cualquier otro slug)
@@ -36,6 +39,16 @@ export default async function Home() {
               Crea páginas desde el frontend editor y estarán disponibles automáticamente.
             </p>
           </div>
+        </div>
+        <div className="mt-8">
+          <h2 className="text-2xl font-bold mb-4">Páginas disponibles:</h2>
+          <ul className="text-left max-w-md mx-auto space-y-2 text-gray-600">
+            {pages.map((page) => (
+              <li key={page.slug}>
+                <strong>{page.title}</strong> - Slug: {page.slug}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </main>
