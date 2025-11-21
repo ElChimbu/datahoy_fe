@@ -29,9 +29,14 @@ export default async function Home() {
             Para empezar, asegúrate de que:
           </p>
           <ul className="text-left max-w-md mx-auto space-y-2 text-gray-600">
-            <li>✓ El backend esté ejecutándose en {process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}</li>
+            <li>
+              ✓ Origen del backend (NEXT_BACKEND_ORIGIN):{' '}
+              {process.env.NEXT_BACKEND_ORIGIN || 'http://localhost:3003'}
+            </li>
+            <li>
+              ✓ Base pública del FE para llamadas: {process.env.NEXT_PUBLIC_API_URL || '/api'} (usa proxy de Next)
+            </li>
             <li>✓ Hay al menos una página creada en el backend</li>
-            <li>✓ La variable de entorno NEXT_PUBLIC_API_URL está configurada</li>
           </ul>
           <div className="mt-6 p-4 bg-white rounded border">
             <p className="text-sm text-gray-600">
@@ -41,11 +46,13 @@ export default async function Home() {
           </div>
         </div>
         <div className="mt-8">
-          <h2 className="text-2xl font-bold mb-4">Páginas disponibles:</h2>
+          <h2 className="text-2xl font-bold mb-4">Rutas disponibles:</h2>
           <ul className="text-left max-w-md mx-auto space-y-2 text-gray-600">
             {pages.map((page) => (
               <li key={page.slug}>
-                <strong>{page.title}</strong> - Slug: {page.slug}
+                <a href={`/${page.slug}`} className="text-blue-600 hover:underline">
+                  <strong>{page.title}</strong> - Slug: {page.slug}
+                </a>
               </li>
             ))}
           </ul>

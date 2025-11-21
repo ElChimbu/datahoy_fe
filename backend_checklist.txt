@@ -1,0 +1,186 @@
+Backend Integration Checklist for FE (DataHoy)
+
+Objetivo
+-------
+Comprobar que el backend provea los endpoints y comportamiento necesarios para que el Frontend (FE) pueda orquestar y renderizar páginas dinámicas basadas en la definición de componentes JSON (type/props/children).
+
+Instrucciones para el desarrollador backend
+------------------------------------------
+Revisa cada ítem y marca ✅ cuando esté cumplido. Si hay un requisito que no puedas implementar, anota la razón y propon una alternativa.
+
+1) Endpoints obligatorios
+-------------------------
+Asegúrate de que los siguientes endpoints existen y cumplen el contrato (respuestas siempre envueltas en ApiResponse<T>):
+
+- GET /api/pages
+  - Propósito: devolver listado de páginas mínimas para la UI (id, slug, title, metadata opcional).
+  - Respuesta esperada: ApiResponse<PageDefinition[]>
+  - Ejemplo:
+    {
+      "success": true,
+      "data": [
+        { "id": "uuid-1", "slug": "home", "title": "Inicio" },
+        { "id": "uuid-2", "slug": "noticias", "title": "Noticias" }
+      ]
+    }
+
+- GET /api/pages/:slug
+  - Propósito: devolver la página completa identificada por slug (slug actúa como identificador único buscable por el FE).
+  - Normalizar slug (trim, lower-case, quitar slashes iniciales/finales).
+  - Validar slug antes de consultar; si inválido -> 400.
+  - Respuesta esperada: ApiResponse<PageDefinition>
+  - Ejemplo (200):
+    {
+      "success": true,
+      "data": {
+        "id": "uuid-1",
+        "title": "Título del Artículo",
+        "slug": "home",
+        "metadata": { "description": "..." },
+        "components": [ /* array de component definitions */ ]
+      }
+    }
+  - Errores:
+    - 400 Bad Request -> { success: false, error: 'Invalid slug' }
+    - 404 Not Found -> { success: false, error: 'Page not found' }
+    - 500 Internal Server Error -> { success: false, error: 'Internal server error' }
+
+- (Opcional) GET /api/components/manifest
+  - Propósito: devolver lista de component types soportados por FE (útil para editor/backwards-compat).
+  - Respuesta: { success: true, data: ["Hero","ArticleList","ArticleCard", ...] }
+
+- (Opcional) Preview endpoint para editor
+  - Ej: GET /api/pages/:slug?previewToken=xxx
+  - Debe validar token y devolver la versión draft si corresponde.
+
+2) Formato y contrato del recurso `PageDefinition`
+-------------------------------------------------
+FE espera que `data.components` sea un array con objetos de este shape:
+
+ComponentDefinition:
+- id: string (único por página)
+- type: string (ej. "Hero", "ArticleList")
+- props?: object (valores serializables: strings, numbers, arrays, objects; NO funciones)
+- children?: ComponentDefinition[] (recursivo)
+- optional: variant?: string, version?: string
+
+Asegúrate que la columna en la DB (components) sea JSON/JSONB y que los objetos guardados cumplan el esquema.
+
+3) Recomendaciones de DB (Postgres/Neon)
+----------------------------------------
+- Añadir columna `slug` en `pages` y crear índice único:
+
+  ALTER TABLE pages ADD COLUMN IF NOT EXISTS slug TEXT;
+  CREATE UNIQUE INDEX IF NOT EXISTS pages_slug_unique_idx ON pages (slug);
+
+- Guardar `components` como JSONB para facilitar lectura/escritura.
+
+4) Validaciones en backend (antes de guardar y antes de devolver)
+----------------------------------------------------------------
+- Validar payload de creación/actualización de páginas:
+  - components debe ser array
+  - cada component debe tener id:string y type:string
+  - props, si existen, deben ser objetos serializables
+  - children recursivos validados
+- Normalizar el slug al guardar (lowercase, trim)
+- Rechazar cualquier intento de incluir funciones o código ejecutable en `props`
+
+5) Seguridad y sanitización
+---------------------------
+- No ejecutar ni evaluar código enviado en props
+- Sanitizar valores que se inyecten en HTML si el FE permite HTML en props
+- Habilitar CORS para el origen del FE (NEXT_PUBLIC_API_URL) durante desarrollo o usar configuración específica en producción
+- Asegurar que preview endpoints estén protegidos (token, auth)
+
+6) Respuestas y headers
+-----------------------
+- Content-Type: application/json
+- Usar estructura ApiResponse<T>:
+  - success: boolean
+  - data: T | null
+  - error?: string
+
+7) Ejemplos de handlers (Express + pg)
+--------------------------------------
+// Normalización simple
+a function normalizeSlug(s) {
+  if (!s) return '';
+  return String(s).replace(/^\/+|\/+$/g, '').toLowerCase();
+}
+
+// GET /api/pages/:slug
+router.get('/:slug', async (req, res) => {
+  const raw = req.params.slug;
+  const slug = normalizeSlug(raw);
+  if (!slug) return res.status(400).json({ success: false, error: 'Invalid slug' });
+
+  try {
+    const { rows } = await pool.query('SELECT id,title,slug,metadata,components FROM pages WHERE slug = $1 LIMIT 1', [slug]);
+    if (rows.length === 0) return res.status(404).json({ success: false, error: 'Page not found' });
+
+    const page = rows[0];
+    return res.json({ success: true, data: page });
+  } catch (err) {
+    console.error('Error fetching page by slug:', err);
+    return res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+});
+
+8) Tests recomendados (automáticos)
+-----------------------------------
+- GET /api/pages -> devuelve 200 + array
+- GET /api/pages/:slug ->
+  - caso válido -> 200 + estructura esperada
+  - slug inexistente -> 404
+  - slug inválido (ej. "") -> 400
+- POST /api/pages (crear) -> validar components malformed -> 400
+
+9) Opcional: manifest y compatibilidad
+-------------------------------------
+- Implementa GET /api/components/manifest para que el editor y FE validen tipos antes de guardar/enviar.
+- El manifest puede ser hardcoded o generado desde la lista de componentes soportados por el backend/editor.
+
+10) Ejemplo de payload de `components` (recommended)
+----------------------------------------------------
+[
+  {
+    "id": "hero-1",
+    "type": "Hero",
+    "props": { "title": "Bienvenido", "ctaLink": "/noticias" }
+  },
+  {
+    "id": "article-list-1",
+    "type": "ArticleList",
+    "props": { "title": "Últimas noticias", "columns": 3 },
+    "children": [
+      { "id": "article-1", "type": "ArticleCard", "props": { "title": "Ejemplo" } }
+    ]
+  }
+]
+
+11) Checklist rápido
+---------------------
+- [ ] GET /api/pages (lista) ✓
+- [ ] GET /api/pages/:slug (page by slug) ✓
+- [ ] Unique index en pages.slug ✓
+- [ ] Validación de payload components ✓
+- [ ] Manifest /api/components/manifest (recomendado)
+- [ ] Preview endpoint protegido (recomendado)
+- [ ] Tests automatizados para endpoints críticos ✓
+
+12) Cómo probar manualmente (curl)
+----------------------------------
+- List pages:
+
+  curl -sS "${API_BASE_URL:-http://localhost:3000}/api/pages" | jq
+
+- Get specific page by slug:
+
+  curl -sS "${API_BASE_URL:-http://localhost:3000}/api/pages/home" | jq
+
+13) Notas finales
+-----------------
+- El FE (DataHoy) ya está preparado para recibir `components` en el formato arriba especificado y usar `type` para mapear al componente React.
+- Si deseas, puedo generar un conjunto de mocks `/api/*` dentro de este repo (FE) para probar el flujo sin tocar tu backend, o puedo generar un patch de ejemplo para tu backend (Express + pg).
+
+Si querés el patch para backend (Express) dímelo y te lo doy listo para aplicar.

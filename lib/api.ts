@@ -1,7 +1,18 @@
 import { PageDefinition, ApiResponse } from '@/types/page';
 import { validate as validateUUID } from 'uuid';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+// Para Server Components: URLs absolutas requeridas
+// Para Client Components: puede usar URLs relativas como /api
+const getApiBaseUrl = () => {
+  // En servidor (SSR/generateStaticParams): necesita URL absoluta
+  if (typeof window === 'undefined') {
+    return process.env.NEXT_BACKEND_ORIGIN || 'http://localhost:3000';
+  }
+  // En cliente: usa proxy relativo o URL pública
+  return process.env.NEXT_PUBLIC_API_URL || '/api';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 /**
  * Obtiene todas las páginas disponibles
@@ -9,7 +20,8 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/a
  */
 export async function getAllPages(): Promise<PageDefinition[]> {
   try {
-    const url = `${API_BASE_URL}/pages`;
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/api/pages`;
     console.log('Fetching all pages:', url);
 
     const response = await fetch(url, {
@@ -76,7 +88,8 @@ export function pathArrayToSlug(pathArray: string[]): string {
  */
 export async function fetchPageBySlug(slug: string): Promise<PageDefinition | null> {
   try {
-    const url = `${API_BASE_URL}/pages/${slug}`;
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/api/pages/${slug}`;
     console.log('Fetching page by slug:', url);
 
     const response = await fetch(url, {
@@ -105,6 +118,46 @@ export async function fetchPageBySlug(slug: string): Promise<PageDefinition | nu
     return result.data;
   } catch (error) {
     console.error('Error fetching page by slug:', error);
+    return null;
+  }
+}
+
+/**
+ * Obtiene una página por su ID
+ * Ej: "pages/123" -> {"id": "123", "title": "Página 123"}
+ */
+export async function fetchPageById(id: string): Promise<PageDefinition | null> {
+  try {
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/api/pages/${id}`;
+    console.log('Fetching page by ID:', url);
+
+    const response = await fetch(url, {
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('Response status:', response.status);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null;
+      }
+      throw new Error(`Error fetching page by ID: ${response.statusText}`);
+    }
+
+    const result: ApiResponse<PageDefinition> = await response.json();
+    console.log('Response data:', result);
+
+    if (!result.success || !result.data) {
+      throw new Error(result.error || 'Unknown error');
+    }
+
+    return result.data;
+  } catch (error) {
+    console.error('Error fetching page by ID:', error);
     return null;
   }
 }

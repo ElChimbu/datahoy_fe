@@ -9,11 +9,14 @@ const PageComponent = ({ pageId }: { pageId: string }) => {
   useEffect(() => {
     console.log('Buscando página con ID:', pageId);
     fetchPageById(pageId)
-      .then(data => {
-        console.log('Respuesta de la API:', data);
-        setPage(data);
+      .then((data: PageDefinition | null) => {
+        if (data) {
+          // Handle the fetched page data
+        } else {
+          // Handle the case where no page is found
+        }
       })
-      .catch(err => {
+      .catch((err: Error) => {
         console.error('Error:', err);
         setError(err.message);
       });

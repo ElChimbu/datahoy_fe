@@ -10,10 +10,21 @@ export type ComponentType =
   | 'Section'
   | 'Text'
   | 'Image'
-  | 'Container';
+  | 'Container'
+  | 'HeaderGlobal';
 
 export interface ComponentProps {
   [key: string]: any;
+  // Backend metadata fields
+  version?: string;
+  category?: string;
+  display_name?: string;
+  subElements?: Array<{
+    id: string;
+    href?: string;
+    subelement_name: string;
+    options?: Record<string, any>;
+  }>;
 }
 
 export interface ComponentDefinition {

@@ -1,0 +1,33 @@
+Prompt: Configurar puerto predeterminado en un proyecto Next.js
+
+1. Objetivo:
+   - Configurar el puerto predeterminado del servidor Next.js en el archivo `.env` y los scripts de `package.json`.
+
+2. Pasos:
+   - **Actualizar `.env`**:
+     - Agregar o modificar la variable `PORT` con el valor deseado (por ejemplo, `3012`).
+   - **Actualizar `package.json`**:
+     - Modificar los scripts `dev` y `start` para usar el valor de `PORT`:
+       - En sistemas Windows: `set PORT=3012 && next dev` y `set PORT=3012 && next start`.
+       - En sistemas Unix/Linux/Mac: `PORT=${PORT:-3012} next dev` y `PORT=${PORT:-3012} next start`.
+
+3. Ejemplo de `.env`:
+   ```dotenv
+   # Configuración del puerto
+   PORT=3012
+   ```
+
+4. Ejemplo de `package.json`:
+   ```json
+   {
+     "scripts": {
+       "dev": "set PORT=3012 && next dev",
+       "start": "set PORT=3012 && next start"
+     }
+   }
+   ```
+
+5. Notas:
+   - En sistemas Windows, usa `set` para definir variables de entorno.
+   - En sistemas Unix/Linux/Mac, usa la sintaxis `${PORT:-valor}` para valores predeterminados.
+   - Asegúrate de que el archivo `.env` esté excluido del repositorio (`.gitignore`).

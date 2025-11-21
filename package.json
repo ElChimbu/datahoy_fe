@@ -3,15 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "set PORT=3013 && next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "set PORT=3013 && next start",
+    "build:tailwind": "tailwindcss -i ./app/globals.css -o ./dist/tailwind.css --minify",
+    "watch:tailwind": "tailwindcss -i ./app/globals.css -o ./dist/tailwind.css --watch",
+    "build:css": "npm run build:tailwind",
     "lint": "next lint"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.2.4",
     "@types/node": "^20.14.10",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "class-variance-authority": "^0.7.1",
+    "datahoy-ui": "^1.0.1",
     "next": "^14.2.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
